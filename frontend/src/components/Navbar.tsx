@@ -57,6 +57,11 @@ const Navbar: React.FC = () => {
                                     </div>
                                     <div className="absolute right-0 top-full mt-0 w-48 bg-white rounded-xl shadow-xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-right scale-95 group-hover:scale-100 z-50">
                                         <div className="p-2 space-y-1">
+                                            {user.isAdmin && (
+                                                <Link to="/admin" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 rounded-lg transition-colors font-semibold">
+                                                    Admin Panel
+                                                </Link>
+                                            )}
                                             <Link to="/dashboard" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 rounded-lg transition-colors">Dashboard</Link>
                                             <Link to="/settings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 rounded-lg transition-colors">Settings</Link>
                                             <div className="h-px bg-gray-100 my-1"></div>
@@ -93,6 +98,11 @@ const Navbar: React.FC = () => {
 
                         {user ? (
                             <>
+                                {user.isAdmin && (
+                                    <Link to="/admin" onClick={() => setMenuOpen(false)} className="block text-gray-600 font-semibold py-2 border-b border-gray-50">
+                                        Admin Panel
+                                    </Link>
+                                )}
                                 <Link to="/dashboard" onClick={() => setMenuOpen(false)} className="block text-gray-600 font-medium py-2 border-b border-gray-50">My Dashboard</Link>
                                 <Link to="/settings" onClick={() => setMenuOpen(false)} className="block text-gray-600 font-medium py-2 border-b border-gray-50">Settings</Link>
                                 <Link to="/post" onClick={() => setMenuOpen(false)} className="block text-blue-600 font-medium py-2 border-b border-gray-50">Post New Item</Link>

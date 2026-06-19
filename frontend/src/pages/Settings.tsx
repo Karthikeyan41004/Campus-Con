@@ -2,7 +2,7 @@ import React, { useState, useContext, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import api from '../utils/api';
-import { Camera, User, BookOpen, Clock, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
+import { Camera, User, BookOpen, Clock, Loader2, AlertCircle, CheckCircle, Lock } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const getImageUrl = (url: string | undefined) => {
@@ -28,6 +28,47 @@ const Settings: React.FC = () => {
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    // Password change states
+    const [currentPassword, setCurrentPassword] = useState('');
+    const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [passwordSuccess, setPasswordSuccess] = useState('');
+    const [passwordError, setPasswordError] = useState('');
+    const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+    const handlePasswordSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setPasswordError('');
+        setPasswordSuccess('');
+
+        if (newPassword.length < 6) {
+            setPasswordError('New password must be at least 6 characters long');
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            setPasswordError('New passwords do not match');
+            return;
+        }
+
+        setIsChangingPassword(true);
+        try {
+            await api.put('/api/users/profile', {
+                currentPassword,
+                password: newPassword
+            });
+            setPasswordSuccess('Password updated successfully!');
+            setCurrentPassword('');
+            setNewPassword('');
+            setConfirmPassword('');
+            setTimeout(() => setPasswordSuccess(''), 3000);
+        } catch (err: any) {
+            setPasswordError(err.response?.data?.message || 'Failed to update password');
+        } finally {
+            setIsChangingPassword(false);
+        }
+    };
 
     useEffect(() => {
         if (!loading && !user) {
@@ -198,6 +239,90 @@ const Settings: React.FC = () => {
                             </div>
                         </form>
                     </div>
+                </div>
+            </div>
+
+            {/* Password Change Card */}
+            <div className="mt-8 bg-white rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100 overflow-hidden">
+                <div className="bg-gradient-to-r from-gray-800 to-slate-900 px-8 py-6 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 -mt-8 -mr-8 w-24 h-24 bg-white/5 rounded-full blur-xl"></div>
+                    <h3 className="text-xl font-bold text-white flex items-center">
+                        <Lock className="w-5 h-5 mr-2 text-blue-400" /> Change Password
+                    </h3>
+                    <p className="text-gray-400 text-sm mt-1">Update your password to keep your account secure</p>
+                </div>
+                
+                <div className="px-8 py-8">
+                    {passwordError && (
+                        <div className="bg-red-50 text-red-600 p-4 rounded-xl flex items-center mb-6 border border-red-100">
+                            <AlertCircle className="w-5 h-5 mr-2 flex-shrink-0" />
+                            <span className="text-sm border-l border-red-200 pl-3 ml-1">{passwordError}</span>
+                        </div>
+                    )}
+                    
+                    {passwordSuccess && (
+                        <div className="bg-green-50 text-green-700 p-4 rounded-xl flex items-center mb-6 border border-green-100">
+                            <CheckCircle className="w-5 h-5 mr-2 flex-shrink-0" />
+                            <span className="text-sm border-l border-green-200 pl-3 ml-1">{passwordSuccess}</span>
+                        </div>
+                    )}
+
+                    <form onSubmit={handlePasswordSubmit} className="space-y-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Current Password
+                            </label>
+                            <input
+                                type="password"
+                                required
+                                value={currentPassword}
+                                onChange={(e) => setCurrentPassword(e.target.value)}
+                                className="block w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm transition-all focus:bg-white outline-none"
+                                placeholder="••••••••"
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    New Password
+                                </label>
+                                <input
+                                    type="password"
+                                    required
+                                    value={newPassword}
+                                    onChange={(e) => setNewPassword(e.target.value)}
+                                    className="block w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm transition-all focus:bg-white outline-none"
+                                    placeholder="••••••••"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Confirm New Password
+                                </label>
+                                <input
+                                    type="password"
+                                    required
+                                    value={confirmPassword}
+                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                    className="block w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm transition-all focus:bg-white outline-none"
+                                    placeholder="••••••••"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="pt-4 flex justify-end">
+                            <button
+                                type="submit"
+                                disabled={isChangingPassword}
+                                className="px-6 py-3 border border-transparent rounded-xl shadow-lg shadow-gray-200 text-sm font-bold text-white bg-gray-800 hover:bg-gray-900 focus:outline-none disabled:opacity-70 transition flex items-center justify-center w-full sm:w-auto"
+                            >
+                                {isChangingPassword ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
+                                {isChangingPassword ? 'Updating...' : 'Update Password'}
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </motion.div>

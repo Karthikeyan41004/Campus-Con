@@ -9,6 +9,7 @@ import fs from 'fs';
 import userRoutes from './routes/userRoutes.js';
 import itemRoutes from './routes/itemRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
+import { seedAllowedEmails } from './controllers/userController.js';
 
 import messageRoutes from './routes/messageRoutes.js';
 import communicationRoutes from './routes/communicationRoutes.js';
@@ -68,7 +69,11 @@ const PORT = process.env.PORT || 5000;
 // Connect to MongoDB
 console.log('Connecting to MongoDB at:', process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/campus-exchange');
 mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/campus-exchange')
-    .then(() => console.log('Connected to MongoDB successfully'))
+    .then(() => {
+        console.log('Connected to MongoDB successfully');
+        // Seed allowed emails whitelist on startup
+        seedAllowedEmails();
+    })
     .catch((err) => {
         console.error('MongoDB connection error:', err);
         process.exit(1);

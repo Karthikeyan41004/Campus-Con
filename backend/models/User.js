@@ -15,6 +15,10 @@ const userSchema = new mongoose.Schema({
         lowercase: true,
         validate: {
             validator: function (v) {
+                // Skip validation if not modified or new to allow existing users with other domains
+                if (this && !this.isNew && !this.isModified('email')) {
+                    return true;
+                }
                 // Allows any standard email format for easier local testing, or enforces domain if set
                 const domain = process.env.COLLEGE_DOMAIN;
                 if (domain) {
@@ -51,7 +55,7 @@ const userSchema = new mongoose.Schema({
     role: {
         type: String,
         required: true,
-        enum: ['student', 'staff'],
+        enum: ['student', 'staff', 'admin'],
         default: 'student'
     },
     isBlocked: {

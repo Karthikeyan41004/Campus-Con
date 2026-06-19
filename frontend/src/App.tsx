@@ -14,6 +14,7 @@ import Settings from './pages/Settings';
 import EditItem from './pages/EditItem';
 import Communication from './pages/Communication';
 import About from './pages/About';
+import Admin from './pages/Admin';
 
 const App: React.FC = () => {
   return (
@@ -28,6 +29,7 @@ const App: React.FC = () => {
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/admin" element={<Admin />} />
               <Route path="/post" element={<PostItem />} />
               <Route path="/items" element={<Browse />} />
               <Route path="/item/:id" element={<ItemDetails />} />

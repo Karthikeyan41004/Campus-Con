@@ -58,7 +58,7 @@ const Register: React.FC = () => {
                     </div>
                     <h2 className="text-center text-3xl font-extrabold text-gray-900">Create an Account</h2>
                     <p className="mt-2 text-center text-sm text-gray-600">
-                        Must use a valid <span className="font-bold text-gray-800">.edu</span> email address
+                        Must use a pre-approved <span className="font-bold text-gray-800">@msajce.edu</span> college email address
                     </p>
                 </div>
 
